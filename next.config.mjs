@@ -7,6 +7,8 @@ const nextConfig = {
 	experimental: {
 		mdxRs: true,
 	},
+	// Transpile Three.js packages for Next.js
+	transpilePackages: ["three", "@react-three/fiber", "@react-three/drei"],
 };
 
 export default withContentlayer(nextConfig);

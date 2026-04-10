@@ -5,20 +5,21 @@ import { Metadata } from "next";
 import { Analytics } from "./components/analytics";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://sardorakbarov.dev"),
   title: {
-    default: "chronark.com",
-    template: "%s | chronark.com",
+    default: "Sardor Akbarov — Full-Stack Engineer",
+    template: "%s | Sardor Akbarov",
   },
-  description: "Co-founder of unkey.dev and founder of planetfall.io",
+  description: "Full-stack software engineer specializing in scalable systems, developer tools, and modern web experiences.",
   openGraph: {
-    title: "chronark.com",
+    title: "Sardor Akbarov — Full-Stack Engineer",
     description:
-      "Co-founder of unkey.dev and founder of planetfall.io",
-    url: "https://chronark.com",
-    siteName: "chronark.com",
+      "Full-stack software engineer specializing in scalable systems, developer tools, and modern web experiences.",
+    url: "https://sardorakbarov.dev",
+    siteName: "sardorakbarov.dev",
     images: [
       {
-        url: "https://chronark.com/og.png",
+        url: "https://sardorakbarov.dev/og.png",
         width: 1920,
         height: 1080,
       },
@@ -38,13 +39,14 @@ export const metadata: Metadata = {
     },
   },
   twitter: {
-    title: "Chronark",
+    title: "Sardor Akbarov",
     card: "summary_large_image",
   },
   icons: {
     shortcut: "/favicon.png",
   },
 };
+
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
@@ -66,8 +68,9 @@ export default function RootLayout({
         <Analytics />
       </head>
       <body
-        className={`bg-black ${process.env.NODE_ENV === "development" ? "debug-screens" : undefined
-          }`}
+        className={`bg-black text-white antialiased ${
+          process.env.NODE_ENV === "development" ? "debug-screens" : undefined
+        }`}
       >
         {children}
       </body>
