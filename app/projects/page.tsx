@@ -5,30 +5,47 @@ import { Navigation } from "../components/nav";
 import { Card } from "../components/card";
 import { Article } from "./article";
 import { Redis } from "@upstash/redis";
-import { Eye } from "lucide-react";
+import { Eye, ArrowUpRight, Folder } from "lucide-react";
+import Particles from "../components/particles";
 
 export const dynamic = "force-dynamic";
-export default async function ProjectsPage() {
-  const redis = Redis.fromEnv();
-  const views = (
-    await redis.mget<number[]>(
-      ...allProjects.map((p) => ["pageviews", "projects", p.slug].join(":")),
-    )
-  ).reduce((acc, v, i) => {
-    acc[allProjects[i].slug] = v ?? 0;
-    return acc;
-  }, {} as Record<string, number>);
 
-  const featured = allProjects.find((project) => project.slug === "unkey")!;
-  const top2 = allProjects.find((project) => project.slug === "planetfall")!;
-  const top3 = allProjects.find((project) => project.slug === "highstorm")!;
+export default async function ProjectsPage() {
+  let views: Record<string, number> = {};
+
+  try {
+    const redis = Redis.fromEnv();
+    views = (
+      await redis.mget<number[]>(
+        ...allProjects.map((p) => ["pageviews", "projects", p.slug].join(":")),
+      )
+    ).reduce((acc, v, i) => {
+      acc[allProjects[i].slug] = v ?? 0;
+      return acc;
+    }, {} as Record<string, number>);
+  } catch {
+    // Redis not configured in dev
+    views = allProjects.reduce((acc, p) => {
+      acc[p.slug] = 0;
+      return acc;
+    }, {} as Record<string, number>);
+  }
+
+  const featured = allProjects.find((project) => project.slug === "unkey");
+  const top2 = allProjects.find((project) => project.slug === "planetfall");
+  const top3 = allProjects.find((project) => project.slug === "highstorm");
+
+  const featuredProject = featured ?? allProjects[0];
+  const secondProject = top2 ?? allProjects[1];
+  const thirdProject = top3 ?? allProjects[2];
+
   const sorted = allProjects
     .filter((p) => p.published)
     .filter(
       (project) =>
-        project.slug !== featured.slug &&
-        project.slug !== top2.slug &&
-        project.slug !== top3.slug,
+        project.slug !== featuredProject?.slug &&
+        project.slug !== secondProject?.slug &&
+        project.slug !== thirdProject?.slug,
     )
     .sort(
       (a, b) =>
@@ -37,99 +54,129 @@ export default async function ProjectsPage() {
     );
 
   return (
-    <div className="relative pb-16">
+    <div className="relative min-h-screen bg-black">
+      {/* Background effects */}
+      <div className="fixed inset-0 bg-grid opacity-20 pointer-events-none" />
+      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-blue-500/5 to-transparent pointer-events-none blur-3xl" />
+      <Particles
+        className="fixed inset-0 -z-10"
+        quantity={40}
+        staticity={80}
+        ease={100}
+      />
+
       <Navigation />
-      <div className="px-6 pt-20 mx-auto space-y-8 max-w-7xl lg:px-8 md:space-y-16 md:pt-24 lg:pt-32">
-        <div className="max-w-2xl mx-auto lg:mx-0">
-          <h2 className="text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
-            Projects
-          </h2>
-          <p className="mt-4 text-zinc-400">
-            Some of the projects are from work and some are on my own time.
-          </p>
+
+      <div className="relative z-10 pb-24">
+        {/* Header Section */}
+        <div className="pt-32 pb-16 px-6 max-w-7xl mx-auto">
+          <div className="max-w-2xl">
+            <div className="flex items-center gap-2 mb-4">
+              <Folder className="w-4 h-4 text-zinc-500" />
+              <span className="text-xs text-zinc-500 font-mono tracking-wider uppercase">
+                Work & Projects
+              </span>
+            </div>
+
+            <h1 className="text-5xl md:text-6xl font-bold font-display tracking-tight text-white mb-4">
+              Things I've{" "}
+              <span className="gradient-text-blue">Built</span>
+            </h1>
+
+            <p className="text-base text-zinc-400 leading-relaxed max-w-xl">
+              A collection of open-source projects, tools, and experiments spanning
+              web development, infrastructure, and developer experience.
+            </p>
+          </div>
         </div>
-        <div className="w-full h-px bg-zinc-800" />
 
-        <div className="grid grid-cols-1 gap-8 mx-auto lg:grid-cols-2 ">
-          <Card>
-            <Link href={`/projects/${featured.slug}`}>
-              <article className="relative w-full h-full p-4 md:p-8">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="text-xs text-zinc-100">
-                    {featured.date ? (
-                      <time dateTime={new Date(featured.date).toISOString()}>
-                        {Intl.DateTimeFormat(undefined, {
-                          dateStyle: "medium",
-                        }).format(new Date(featured.date))}
-                      </time>
-                    ) : (
-                      <span>SOON</span>
-                    )}
-                  </div>
-                  <span className="flex items-center gap-1 text-xs text-zinc-500">
-                    <Eye className="w-4 h-4" />{" "}
-                    {Intl.NumberFormat("en-US", { notation: "compact" }).format(
-                      views[featured.slug] ?? 0,
-                    )}
-                  </span>
-                </div>
+        {/* Divider */}
+        <div className="w-full h-px bg-gradient-to-r from-transparent via-zinc-800 to-transparent" />
 
-                <h2
-                  id="featured-post"
-                  className="mt-4 text-3xl font-bold text-zinc-100 group-hover:text-white sm:text-4xl font-display"
-                >
-                  {featured.title}
-                </h2>
-                <p className="mt-4 leading-8 duration-150 text-zinc-400 group-hover:text-zinc-300">
-                  {featured.description}
-                </p>
-                <div className="absolute bottom-4 md:bottom-8">
-                  <p className="hidden text-zinc-200 hover:text-zinc-50 lg:block">
-                    Read more <span aria-hidden="true">&rarr;</span>
-                  </p>
-                </div>
-              </article>
-            </Link>
-          </Card>
+        <div className="px-6 pt-16 mx-auto max-w-7xl space-y-16">
+          {/* Featured + Top 2 Grid */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {/* Featured project — spans full height */}
+            {featuredProject && (
+              <Card>
+                <Link href={`/projects/${featuredProject.slug}`}>
+                  <article className="relative w-full h-full p-6 md:p-8 min-h-[320px] flex flex-col">
+                    {/* Top bar */}
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-1 text-[10px] font-mono font-medium rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 uppercase tracking-widest">
+                          Featured
+                        </span>
+                        {featuredProject.date && (
+                          <time
+                            dateTime={new Date(featuredProject.date).toISOString()}
+                            className="text-xs text-zinc-500"
+                          >
+                            {Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
+                              new Date(featuredProject.date),
+                            )}
+                          </time>
+                        )}
+                      </div>
+                      <span className="flex items-center gap-1 text-xs text-zinc-600">
+                        <Eye className="w-3.5 h-3.5" />
+                        {Intl.NumberFormat("en-US", { notation: "compact" }).format(
+                          views[featuredProject.slug] ?? 0,
+                        )}
+                      </span>
+                    </div>
 
-          <div className="flex flex-col w-full gap-8 mx-auto border-t border-gray-900/10 lg:mx-0 lg:border-t-0 ">
-            {[top2, top3].map((project) => (
-              <Card key={project.slug}>
-                <Article project={project} views={views[project.slug] ?? 0} />
+                    {/* Content */}
+                    <div className="flex-1">
+                      <h2 className="text-3xl md:text-4xl font-bold text-zinc-100 group-hover:text-white font-display tracking-tight mb-4">
+                        {featuredProject.title}
+                      </h2>
+                      <p className="text-zinc-400 group-hover:text-zinc-300 leading-relaxed">
+                        {featuredProject.description}
+                      </p>
+                    </div>
+
+                    {/* Footer */}
+                    <div className="mt-8 flex items-center gap-2 text-sm text-zinc-400 group-hover:text-zinc-200 transition-colors">
+                      Read case study
+                      <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </div>
+                  </article>
+                </Link>
               </Card>
-            ))}
-          </div>
-        </div>
-        <div className="hidden w-full h-px md:block bg-zinc-800" />
+            )}
 
-        <div className="grid grid-cols-1 gap-4 mx-auto lg:mx-0 md:grid-cols-3">
-          <div className="grid grid-cols-1 gap-4">
-            {sorted
-              .filter((_, i) => i % 3 === 0)
-              .map((project) => (
+            {/* Top 2 stacked */}
+            <div className="flex flex-col gap-6">
+              {[secondProject, thirdProject].filter(Boolean).map((project) => project && (
                 <Card key={project.slug}>
                   <Article project={project} views={views[project.slug] ?? 0} />
                 </Card>
               ))}
+            </div>
           </div>
-          <div className="grid grid-cols-1 gap-4">
-            {sorted
-              .filter((_, i) => i % 3 === 1)
-              .map((project) => (
-                <Card key={project.slug}>
-                  <Article project={project} views={views[project.slug] ?? 0} />
-                </Card>
-              ))}
-          </div>
-          <div className="grid grid-cols-1 gap-4">
-            {sorted
-              .filter((_, i) => i % 3 === 2)
-              .map((project) => (
-                <Card key={project.slug}>
-                  <Article project={project} views={views[project.slug] ?? 0} />
-                </Card>
-              ))}
-          </div>
+
+          {/* Divider */}
+          <div className="w-full h-px bg-gradient-to-r from-transparent via-zinc-800 to-transparent" />
+
+          {/* More Projects grid — masonry-like 3 columns */}
+          {sorted.length > 0 && (
+            <div>
+              <h2 className="text-lg font-semibold text-zinc-300 mb-6 flex items-center gap-2">
+                <span className="w-4 h-px bg-zinc-600" />
+                More Projects
+                <span className="text-zinc-600 font-normal text-sm">({sorted.length})</span>
+              </h2>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {sorted.map((project) => (
+                  <Card key={project.slug}>
+                    <Article project={project} views={views[project.slug] ?? 0} />
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

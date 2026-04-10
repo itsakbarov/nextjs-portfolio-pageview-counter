@@ -1,6 +1,6 @@
 import type { Project } from "@/.contentlayer/generated";
 import Link from "next/link";
-import { Eye } from "lucide-react";
+import { Eye, ArrowUpRight, ExternalLink } from "lucide-react";
 
 type Props = {
 	project: Project;
@@ -10,9 +10,10 @@ type Props = {
 export const Article: React.FC<Props> = ({ project, views }) => {
 	return (
 		<Link href={`/projects/${project.slug}`}>
-			<article className="p-4 md:p-8">
-				<div className="flex justify-between gap-2 items-center">
-					<span className="text-xs duration-1000 text-zinc-200 group-hover:text-white group-hover:border-zinc-200 drop-shadow-orange">
+			<article className="p-5 md:p-6 group">
+				{/* Top row */}
+				<div className="flex justify-between gap-2 items-center mb-3">
+					<span className="text-xs font-mono text-zinc-500">
 						{project.date ? (
 							<time dateTime={new Date(project.date).toISOString()}>
 								{Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
@@ -20,20 +21,44 @@ export const Article: React.FC<Props> = ({ project, views }) => {
 								)}
 							</time>
 						) : (
-							<span>SOON</span>
+							<span className="text-amber-500/60">Coming soon</span>
 						)}
 					</span>
-					<span className="text-zinc-500 text-xs  flex items-center gap-1">
-						<Eye className="w-4 h-4" />{" "}
+					<span className="flex items-center gap-1 text-zinc-600 text-xs group-hover:text-zinc-400 transition-colors">
+						<Eye className="w-3.5 h-3.5" />
 						{Intl.NumberFormat("en-US", { notation: "compact" }).format(views)}
 					</span>
 				</div>
-				<h2 className="z-20 text-xl font-medium duration-1000 lg:text-3xl text-zinc-200 group-hover:text-white font-display">
-					{project.title}
-				</h2>
-				<p className="z-20 mt-4 text-sm  duration-1000 text-zinc-400 group-hover:text-zinc-200">
+
+				{/* Title */}
+				<div className="flex items-start justify-between gap-2">
+					<h2 className="text-lg md:text-xl font-semibold text-zinc-200 group-hover:text-white transition-colors duration-200 font-display leading-tight">
+						{project.title}
+					</h2>
+					<ArrowUpRight className="w-4 h-4 text-zinc-600 group-hover:text-zinc-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0 mt-0.5" />
+				</div>
+
+				{/* Description */}
+				<p className="mt-2 text-sm text-zinc-500 group-hover:text-zinc-400 transition-colors duration-200 leading-relaxed line-clamp-2">
 					{project.description}
 				</p>
+
+				{/* Links row */}
+				{(project.url || project.repository) && (
+					<div className="mt-4 flex items-center gap-3">
+						{project.url && (
+							<span className="text-xs text-zinc-600 group-hover:text-zinc-500 flex items-center gap-1 transition-colors">
+								<ExternalLink className="w-3 h-3" />
+								{project.url.replace(/^https?:\/\//, "").split("/")[0]}
+							</span>
+						)}
+						{project.repository && (
+							<span className="text-xs text-zinc-600 group-hover:text-zinc-500 flex items-center gap-1 transition-colors">
+								<span className="font-mono">github</span>
+							</span>
+						)}
+					</div>
+				)}
 			</article>
 		</Link>
 	);
