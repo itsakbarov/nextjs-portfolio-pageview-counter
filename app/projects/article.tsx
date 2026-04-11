@@ -6,10 +6,10 @@ type Props = {
 	project: Project;
 	views: number;
 };
-
+// it will save if user stays idle for 3 secs
 export const Article: React.FC<Props> = ({ project, views }) => {
 	return (
-		<Link href={`/projects/${project.slug}`}>
+		<Link href={}>
 			<article className="p-5 md:p-6 group">
 				{/* Top row */}
 				<div className="flex justify-between gap-2 items-center mb-3">

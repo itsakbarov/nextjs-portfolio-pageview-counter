@@ -1,6 +1,7 @@
 import { PropsWithChildren } from "react";
+// This file is required to use MDX in  test.
 
-// This file is required to use MDX in `app` directory.
+// This file is required to use MDX in  directory.
 export function useMDXComponents(components: any): any {
 	return {
 		// Allows customizing built-in components, e.g. to add styling.
