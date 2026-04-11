@@ -24,6 +24,7 @@
     overflow-x: hidden;
   }
 
+
   /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
