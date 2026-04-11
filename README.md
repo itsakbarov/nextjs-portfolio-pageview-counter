@@ -1,32 +1,96 @@
 <div align="center">
-    <a href="https://chronark.com"><h1 align="center">chronark.com</h1></a>
+  <a href="https://sardorakbarov.dev"><h1 align="center">sardorakbarov.dev</h1></a>
 
-My personal website, built with [Next.js](https://nextjs.org/), [Tailwind CSS](https://tailwindcss.com/), [Upstash](https://upstash.com?ref=chronark.com), [Contentlayer](https://www.contentlayer.dev/) and deployed to [Vercel](https://vercel.com/).
+My personal portfolio website, built with [Next.js](https://nextjs.org/), [Tailwind CSS](https://tailwindcss.com/), [Upstash](https://upstash.com), [Contentlayer](https://www.contentlayer.dev/), and deployed to [Vercel](https://vercel.com/).
 
 </div>
 
 <br/>
 
+## Tech Stack
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/upstash/clone?demo-title=Next.js%20Portfolio%20with%20Pageview%20Counter&demo-description=Portfolio%20site%20with%20pageview%20counter%2C%20built%20with%20Next.js%2013%20App%20Router%2C%20Contentlayer%2C%20and%20Upstash%20Redis.&demo-url=https%3A%2F%2Fchronark.com%2F&demo-image=%2F%2Fimages.ctfassets.net%2Fe5382hct74si%2F1DA8n5a6WaP9p1FXf9LmUY%2Fc6264fa2732355787bf657df92dda8a1%2FCleanShot_2023-04-17_at_14.17.37.png&project-name=Next.js%20Portfolio%20with%20Pageview%20Counter&repository-name=nextjs-portfolio-pageview-counter&repository-url=https%3A%2F%2Fgithub.com%2Fchronark%2Fchronark.com&from=templates&integration-ids=oac_V3R1GIpkoJorr6fqyiwdhl17)
+- **Framework:** [Next.js 13](https://nextjs.org/) (App Router)
+- **Styling:** [Tailwind CSS](https://tailwindcss.com/)
+- **Content:** [Contentlayer](https://www.contentlayer.dev/) + MDX
+- **Database:** [Upstash Redis](https://upstash.com) (pageview tracking)
+- **3D / Animation:** [Three.js](https://threejs.org/), [@react-three/fiber](https://docs.pmnd.rs/react-three-fiber), [Framer Motion](https://www.framer.com/motion/), [GSAP](https://gsap.com/)
+- **Icons:** [Lucide React](https://lucide.dev/)
+- **Linting / Formatting:** [Rome](https://rome.tools/)
+
+## Features
+
+- Interactive 3D hero scene with particles
+- Project showcase with live pageview counters (Redis + ISR)
+- MDX-powered project pages with syntax highlighting
+- Animated page transitions
+- Fully responsive, dark-themed UI
 
 ## Running Locally
 
-
-```sh-session
-git clone https://github.com/chronark/chronark.com.git
-cd chronark.com
+```sh
+git clone https://github.com/sardorakbarov/sardorakbarov.dev.git
+cd sardorakbarov.dev
 ```
 
+Create a `.env` file based on [`.env.example`](.env.example):
 
-Create a `.env` file similar to [`.env.example`](https://github.com/chronark/chronark.com/blob/main/.env.example).
+```sh
+cp .env.example .env
+```
+
+Fill in the required environment variables:
+
+| Variable | Description |
+|---|---|
+| `UPSTASH_REDIS_REST_URL` | Redis REST connection URL from [Upstash](https://upstash.com) |
+| `UPSTASH_REDIS_REST_TOKEN` | Redis REST auth token from [Upstash](https://upstash.com) |
 
 Then install dependencies and run the development server:
-```sh-session
+
+```sh
 pnpm install
 pnpm dev
 ```
 
+The site will be available at [http://localhost:3000](http://localhost:3000).
+
+## Build & Development Commands
+
+| Command | Description |
+|---|---|
+| `pnpm dev` | Start development server |
+| `pnpm build` | Production build (generates Contentlayer content) |
+| `pnpm start` | Start production server |
+| `pnpm fmt` | Format and lint with Rome |
+
+## Project Structure
+
+```
+.
+├── app/                    # Next.js App Router pages & components
+│   ├── components/         # Shared components (particles, nav, card, mdx, scene)
+│   ├── about/              # About page
+│   ├── contact/            # Contact page
+│   └── projects/           # Projects listing & detail pages
+├── content/
+│   └── projects/           # MDX project files (frontmatter + content)
+├── pages/api/
+│   └── incr.ts             # Edge function — Redis pageview increment
+├── public/                 # Static assets (fonts, images, og.png)
+├── util/
+│   └── mouse.ts            # useMousePosition hook
+├── contentlayer.config.js  # Contentlayer document types & MDX plugins
+└── global.css              # Global styles
+```
+
+## Docker
+
+A `Dockerfile` is included for containerised deployments:
+
+```sh
+docker build -t sardorakbarov-dev .
+docker run -p 3000:3000 --env-file .env sardorakbarov-dev
+```
 
 ## Cloning / Forking
 

@@ -3,7 +3,7 @@ import { Inter } from "@next/font/google";
 import LocalFont from "@next/font/local";
 import { Metadata } from "next";
 import { Analytics } from "./components/analytics";
-
+// test changed line
 export const metadata: Metadata = {
   metadataBase: new URL("https://sardorakbarov.dev"),
   title: {
@@ -68,9 +68,7 @@ export default function RootLayout({
         <Analytics />
       </head>
       <body
-        className={`bg-black text-white antialiased ${
-          process.env.NODE_ENV === "development" ? "debug-screens" : undefined
-        }`}
+        className={}
       >
         {children}
       </body>
